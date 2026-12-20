@@ -6,7 +6,7 @@ export const site = {
   description:
     "GrowAiMark helps businesses grow through digital marketing, web development, SEO and practical AI automation.",
   // Fill this in to enable the contact form (it opens the visitor's email app with the message ready).
-  contactEmail: "growaimark@gmail.com",
+  contactEmail: "saborkhan1026@gmail.com",
   // Optional. Leave empty to hide. Example: "https://www.linkedin.com/company/yourpage"
   social: {
     facebook: "https://web.facebook.com/profile.php?id=61585834945540",
