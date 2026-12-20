@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { services } from "../lib/services";
 
@@ -122,6 +123,10 @@ export function ContactForm() {
       >
         {status === "sending" ? "Sending..." : "Send message"}
       </button>
+      <p className="text-sm text-muted">
+        We use the details you send only to reply to you. See our{" "}
+        <Link href="/privacy" className="font-semibold text-electric hover:underline">Privacy Policy</Link>.
+      </p>
     </form>
   );
 }

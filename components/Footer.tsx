@@ -62,7 +62,10 @@ export function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-slate-500 md:flex-row md:justify-between">
           <p>© {year} {site.name}. All rights reserved.</p>
-          <p>{site.tagline}</p>
+          <ul className="flex gap-5">
+            <li><Link href="/privacy" className="hover:text-white">Privacy Policy</Link></li>
+            <li><Link href="/terms" className="hover:text-white">Terms of Use</Link></li>
+          </ul>
         </div>
       </div>
     </footer>
