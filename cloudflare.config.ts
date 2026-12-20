@@ -13,6 +13,7 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
+      DB: bindings.d1({ id: "ef1afa61-8e1a-416d-9452-57a3aaa4f3c1" }),
     },
   }),
 });

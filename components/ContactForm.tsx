@@ -2,49 +2,71 @@
 
 import { useState } from "react";
 import { services } from "../lib/services";
-import { site } from "../lib/site";
 
-type Errors = Partial<Record<"name" | "email" | "message", string>>;
+type Errors = Partial<Record<"name" | "email" | "message" | "service" | "form", string>>;
+type Status = "idle" | "sending" | "sent";
 
 const field =
   "mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink placeholder:text-slate-400 focus:border-electric focus:outline-none focus:ring-2 focus:ring-electric/30";
 
 export function ContactForm() {
   const [errors, setErrors] = useState<Errors>({});
-  const [opened, setOpened] = useState(false);
-  const enabled = Boolean(site.contactEmail);
+  const [status, setStatus] = useState<Status>("idle");
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const name = String(data.get("name") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const business = String(data.get("business") ?? "").trim();
-    const service = String(data.get("service") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const value = (k: string) => String(data.get(k) ?? "").trim();
 
     const next: Errors = {};
-    if (name.length < 2) next.name = "Enter your full name.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Enter a valid email address.";
-    if (message.length < 10) next.message = "Tell us a little more (at least 10 characters).";
+    if (value("name").length < 2) next.name = "Enter your full name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value("email"))) next.email = "Enter a valid email address.";
+    if (value("message").length < 10) next.message = "Tell us a little more (at least 10 characters).";
     setErrors(next);
-    if (Object.keys(next).length > 0 || !enabled) return;
+    if (Object.keys(next).length > 0) return;
 
-    const body = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      business ? `Business: ${business}` : "",
-      service ? `Service: ${service}` : "",
-      "",
-      message,
-    ]
-      .filter((l, i) => l !== "" || i > 3)
-      .join("\n");
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: value("name"),
+          email: value("email"),
+          business: value("business"),
+          service: value("service"),
+          message: value("message"),
+          website: value("website"),
+        }),
+      });
+      const result = (await res.json().catch(() => null)) as
+        | { ok: boolean; error?: string; fieldErrors?: Errors }
+        | null;
 
-    window.location.href = `mailto:${site.contactEmail}?subject=${encodeURIComponent(
-      `New inquiry from ${name}`,
-    )}&body=${encodeURIComponent(body)}`;
-    setOpened(true);
+      if (res.ok && result?.ok) {
+        form.reset();
+        setStatus("sent");
+        return;
+      }
+      setErrors({ ...(result?.fieldErrors ?? {}), form: result?.error ?? "Could not send your message. Please try again." });
+      setStatus("idle");
+    } catch {
+      setErrors({ form: "Could not reach the server. Check your connection and try again." });
+      setStatus("idle");
+    }
+  }
+
+  if (status === "sent") {
+    return (
+      <div role="status" className="rounded-3xl border border-line bg-surface p-8">
+        <h2 className="text-2xl font-extrabold">Message sent</h2>
+        <p className="mt-3 text-lg text-muted">Thank you. We have received your message and will reply by email.</p>
+        <button type="button" onClick={() => setStatus("idle")} className="mt-6 font-bold text-electric hover:underline">
+          Send another message
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -74,6 +96,7 @@ export function ContactForm() {
             <option key={s.slug} value={s.title}>{s.title}</option>
           ))}
         </select>
+        {errors.service && <p role="alert" className="mt-1.5 text-sm text-red-600">{errors.service}</p>}
       </div>
 
       <div>
@@ -82,24 +105,23 @@ export function ContactForm() {
         {errors.message && <p id="message-err" role="alert" className="mt-1.5 text-sm text-red-600">{errors.message}</p>}
       </div>
 
+      {/* Honeypot field: hidden from people, visible to simple bots. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label htmlFor="website">Leave this field empty</label>
+        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+
+      {errors.form && (
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{errors.form}</p>
+      )}
+
       <button
         type="submit"
-        disabled={!enabled}
-        className="rounded-xl bg-electric px-7 py-3.5 font-bold text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-slate-300"
+        disabled={status === "sending"}
+        className="rounded-xl bg-electric px-7 py-3.5 font-bold text-white transition-colors hover:bg-blue-600 disabled:cursor-wait disabled:bg-slate-400"
       >
-        Send message
+        {status === "sending" ? "Sending..." : "Send message"}
       </button>
-
-      {!enabled && (
-        <p role="status" className="text-sm text-muted">
-          The contact form is being set up. Please check back soon.
-        </p>
-      )}
-      {opened && (
-        <p role="status" className="text-sm text-muted">
-          Your email app should now be open with your message ready. Press send there to reach us.
-        </p>
-      )}
     </form>
   );
 }
