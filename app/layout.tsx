@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
+import { ChromeGate } from "../components/ChromeGate";
 import { site } from "../lib/site";
 
 export const metadata: Metadata = {
@@ -46,9 +47,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <Header />
+        <ChromeGate><Header /></ChromeGate>
         <main id="main">{children}</main>
-        <Footer />
+        <ChromeGate><Footer /></ChromeGate>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
