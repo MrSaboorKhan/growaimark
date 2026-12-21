@@ -6,6 +6,7 @@
 	"dependencies": {
 		"@vinext/cloudflare": "latest",
 		"drizzle-orm": "^0.45.4",
+		"markdown-it": "^15.2.0",
 		"react": "latest",
 		"react-dom": "latest",
 		"react-server-dom-webpack": "latest",
@@ -15,6 +16,7 @@
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "^2",
 		"@tailwindcss/postcss": "latest",
+		"@types/markdown-it": "^14.2.0",
 		"@types/node": "latest",
 		"@types/react": "latest",
 		"@types/react-dom": "latest",

@@ -5,10 +5,12 @@ export function CtaBanner({
   title = "Ready to Grow Your Business?",
   text = "Let's build smarter digital experiences and create better opportunities for your business.",
   label = "Get in Touch",
+  href = "/contact",
 }: {
   title?: string;
   text?: string;
   label?: string;
+  href?: string;
 }) {
   return (
     <section className="px-5 py-20">
@@ -19,7 +21,7 @@ export function CtaBanner({
           <h2 className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight text-white md:text-4xl">{title}</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-slate-300">{text}</p>
           <Link
-            href="/contact"
+            href={href}
             className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 font-bold text-navy-900 transition-colors hover:bg-aqua"
           >
             {label}

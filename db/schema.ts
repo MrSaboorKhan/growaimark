@@ -119,3 +119,65 @@ export const auditLogs = sqliteTable(
   },
   (t) => [index("audit_user_idx").on(t.userId), index("audit_created_idx").on(t.createdAt)],
 );
+
+/* ---------- Blog ---------- */
+
+export const blogCategories = sqliteTable("blog_categories", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const blogPosts = sqliteTable(
+  "blog_posts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    subtitle: text("subtitle"),
+    excerpt: text("excerpt").notNull().default(""),
+    contentMd: text("content_md").notNull().default(""),
+    takeaways: text("takeaways"), // one key takeaway per line
+    coverUrl: text("cover_url"),
+    coverAlt: text("cover_alt"),
+    categoryId: integer("category_id")
+      .notNull()
+      .references(() => blogCategories.id, { onDelete: "restrict" }),
+    authorId: text("author_id").references(() => users.id, { onDelete: "set null" }),
+    authorName: text("author_name").notNull(),
+    status: text("status").notNull().default("draft"),
+    publishedAt: integer("published_at"), // scheduled posts go live when this time has passed
+    seoTitle: text("seo_title"),
+    metaDescription: text("meta_description"),
+    canonicalUrl: text("canonical_url"),
+    ogImageUrl: text("og_image_url"),
+    hasAffiliate: integer("has_affiliate", { mode: "boolean" }).notNull().default(false),
+    featured: integer("featured", { mode: "boolean" }).notNull().default(false),
+    editorPick: integer("editor_pick", { mode: "boolean" }).notNull().default(false),
+    readingMinutes: integer("reading_minutes").notNull().default(1),
+    createdAt: integer("created_at").notNull().default(now),
+    updatedAt: integer("updated_at").notNull().default(now),
+  },
+  (t) => [
+    index("blog_posts_status_pub_idx").on(t.status, t.publishedAt),
+    index("blog_posts_category_idx").on(t.categoryId),
+    check("blog_posts_status_check", sql`${t.status} in ('draft','scheduled','published')`),
+  ],
+);
+
+export const blogTags = sqliteTable("blog_tags", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+});
+
+export const blogPostTags = sqliteTable(
+  "blog_post_tags",
+  {
+    postId: integer("post_id").notNull().references(() => blogPosts.id, { onDelete: "cascade" }),
+    tagId: integer("tag_id").notNull().references(() => blogTags.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.tagId] }), index("blog_post_tags_tag_idx").on(t.tagId)],
+);
