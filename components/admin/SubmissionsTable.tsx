@@ -21,6 +21,7 @@ export function SubmissionsTable({ rows: initial, canDelete }: { rows: Row[]; ca
   const [openId, setOpenId] = useState<number | null>(null);
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [copiedId, setCopiedId] = useState<number | null>(null);
 
   const visible = filter === "all" ? rows : rows.filter((r) => r.status === filter);
 
@@ -62,6 +63,16 @@ export function SubmissionsTable({ rows: initial, canDelete }: { rows: Row[]; ca
     setOpenId(opening ? row.id : null);
     setConfirmId(null);
     if (opening && row.status === "new") await setStatus(row.id, "read");
+  }
+
+  async function copyEmail(id: number, email: string) {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId((c) => (c === id ? null : c)), 2000);
+    } catch {
+      setError("Could not copy. Please select the email address and copy it manually.");
+    }
   }
 
   const count = (s: string) => (s === "all" ? rows.length : rows.filter((r) => r.status === s).length);
@@ -111,10 +122,25 @@ export function SubmissionsTable({ rows: initial, canDelete }: { rows: Row[]; ca
 
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <a
-                      href={`mailto:${r.email}?subject=${encodeURIComponent("Re: your message to GrowAiMark")}`}
+                      href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(r.email)}&su=${encodeURIComponent("Re: your message to GrowAiMark")}&body=${encodeURIComponent(`Hi ${r.name},\n\n`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="rounded-lg bg-electric px-4 py-2 text-sm font-bold text-white hover:bg-blue-600"
                     >
-                      Reply by email
+                      Reply in Gmail
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => copyEmail(r.id, r.email)}
+                      className="rounded-lg border border-line px-3 py-2 text-sm font-semibold hover:bg-slate-50"
+                    >
+                      {copiedId === r.id ? "Copied" : "Copy email"}
+                    </button>
+                    <a
+                      href={`mailto:${r.email}?subject=${encodeURIComponent("Re: your message to GrowAiMark")}`}
+                      className="text-sm font-semibold text-electric hover:underline"
+                    >
+                      Open in mail app
                     </a>
                     <label className="text-sm font-semibold">
                       Status{" "}
