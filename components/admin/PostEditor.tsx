@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { renderMarkdown, slugify } from "../../lib/markdown";
+import { htmlToMarkdown } from "../../lib/paste";
 
 export type EditorPost = {
   id: number | null;
@@ -59,6 +60,8 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
   const [dirty, setDirty] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [imageForm, setImageForm] = useState<{ url: string; alt: string; caption: string } | null>(null);
+  const [tableForm, setTableForm] = useState<{ cols: number; rows: number } | null>(null);
+  const [pasteNote, setPasteNote] = useState<string>("");
   const taRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -103,6 +106,44 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
       const ins = `\n\n${text}\n\n`;
       return { value: v.slice(0, s) + ins + v.slice(e), start: s + ins.length, end: s + ins.length };
     });
+
+  const replaceSelection = (text: string) =>
+    edit((v, s, e) => ({ value: v.slice(0, s) + text + v.slice(e), start: s + text.length, end: s + text.length }));
+
+  function insertTable() {
+    if (!tableForm) return;
+    const cols = Math.min(10, Math.max(1, Math.floor(tableForm.cols) || 1));
+    const rows = Math.min(50, Math.max(1, Math.floor(tableForm.rows) || 1));
+    const line = (cell: (i: number) => string) => `| ${Array.from({ length: cols }, (_, i) => cell(i)).join(" | ")} |`;
+    const table = [line((i) => `Heading ${i + 1}`), line(() => "---"), ...Array.from({ length: rows }, () => line(() => " "))].join("\n");
+    insertBlock(table);
+    setTableForm(null);
+    setMsg(null);
+  }
+
+  function onPaste(e: React.ClipboardEvent<HTMLTextAreaElement>) {
+    const html = e.clipboardData.getData("text/html");
+    if (!html || !/<(h[1-6]|p|table|ul|ol|li|b|strong|i|em|a|div|span|br)[\s>/]/i.test(html)) return; // plain text: normal paste
+    let result: ReturnType<typeof htmlToMarkdown>;
+    try {
+      result = htmlToMarkdown(html);
+    } catch {
+      return; // could not convert: fall back to a normal paste
+    }
+    if (!result.markdown) return;
+    e.preventDefault();
+    replaceSelection(result.markdown);
+    const { headings, tables, lists, images } = result.stats;
+    const parts = [
+      headings ? `${headings} heading${headings > 1 ? "s" : ""}` : "",
+      lists ? `${lists} list${lists > 1 ? "s" : ""}` : "",
+      tables ? `${tables} table${tables > 1 ? "s" : ""}` : "",
+    ].filter(Boolean);
+    setPasteNote(
+      `Pasted with formatting${parts.length ? ` (${parts.join(", ")})` : ""}.` +
+        (images ? ` ${images} image${images > 1 ? "s were" : " was"} not pasted: use the Image button and add a link.` : ""),
+    );
+  }
 
   function insertImage() {
     if (!imageForm) return;
@@ -199,8 +240,29 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
               <button type="button" className={tb} onClick={() => linePrefix("", true)}>Numbers</button>
               <button type="button" className={tb} onClick={() => linePrefix("> ")}>Quote</button>
               <button type="button" className={tb} onClick={() => insertBlock("```\ncode here\n```")}>Code</button>
-              <button type="button" className={tb} onClick={() => insertBlock("| Tool | Best for | Price |\n|---|---|---|\n| Name | Use case | Price |")}>Table</button>
+              <button type="button" className={tb} onClick={() => setTableForm({ cols: 3, rows: 3 })}>Table</button>
               <button type="button" className={tb} onClick={() => setImageForm({ url: "", alt: "", caption: "" })}>Image</button>
+            </div>
+          )}
+
+          {tableForm && !preview && (
+            <div className="mt-3 space-y-3 rounded-xl border border-line bg-surface p-4">
+              <p className="text-sm font-bold">Insert a table at the cursor</p>
+              <div className="flex flex-wrap gap-4">
+                <label className="text-sm font-semibold">
+                  Columns (1 to 10)
+                  <input type="number" min={1} max={10} value={tableForm.cols} onChange={(e) => setTableForm({ ...tableForm, cols: Number(e.target.value) })} className={`${input} w-28`} />
+                </label>
+                <label className="text-sm font-semibold">
+                  Rows (1 to 50)
+                  <input type="number" min={1} max={50} value={tableForm.rows} onChange={(e) => setTableForm({ ...tableForm, rows: Number(e.target.value) })} className={`${input} w-28`} />
+                </label>
+              </div>
+              <p className="text-xs text-muted">Rows do not include the heading row. To add a row later, add a new line that starts with | and has the same number of | signs.</p>
+              <div className="flex gap-2">
+                <button type="button" onClick={insertTable} className="rounded-lg bg-electric px-4 py-2 text-sm font-bold text-white">Insert table</button>
+                <button type="button" onClick={() => setTableForm(null)} className="rounded-lg border border-line px-4 py-2 text-sm font-semibold">Cancel</button>
+              </div>
             </div>
           )}
 
@@ -220,10 +282,11 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
           {preview ? (
             <div className="post-body mt-2 min-h-[24rem] rounded-xl border border-line bg-white p-5" dangerouslySetInnerHTML={{ __html: rendered || "<p>Nothing to preview yet.</p>" }} />
           ) : (
-            <textarea id="content" ref={taRef} value={p.contentMd} onChange={(e) => set("contentMd", e.target.value)} rows={24} className={`${input} font-mono text-[15px] leading-relaxed`} placeholder={"## First heading\n\nWrite your article here. Use ## for main headings and ### for sub-headings."} />
+            <textarea id="content" ref={taRef} value={p.contentMd} onChange={(e) => set("contentMd", e.target.value)} onPaste={onPaste} rows={24} className={`${input} font-mono text-[15px] leading-relaxed`} placeholder={"## First heading\n\nWrite your article here. Use ## for main headings and ### for sub-headings."} />
           )}
           {err("contentMd")}
-          <p className={hint}>Raw HTML is not allowed and is shown as plain text. The table of contents is built automatically from your ## and ### headings.</p>
+          {pasteNote && !preview && <p role="status" className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">{pasteNote}</p>}
+          <p className={hint}>Tip: copy from Word or Google Docs and paste here. Headings, bold, lists, links and tables are kept (images are not). To paste as plain text instead, press Ctrl + Shift + V. Raw HTML is not allowed and is shown as plain text. The table of contents is built automatically from your ## and ### headings.</p>
         </div>
 
         <div>
