@@ -25,7 +25,7 @@ export const mainNav = [
   { href: "/services", label: "Services" },
   // Enable these as each phase is built:
   // { href: "/portfolio", label: "Portfolio" },
-  // { href: "/blog", label: "Blog" },
+    { href: "/blog", label: "Blog" },
   // { href: "/tools", label: "Tools" },
   { href: "/contact", label: "Contact" },
 ];
