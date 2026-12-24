@@ -181,3 +181,24 @@ export const blogPostTags = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.postId, t.tagId] }), index("blog_post_tags_tag_idx").on(t.tagId)],
 );
+
+/* ---------- Media (uploaded images) ---------- */
+
+export const mediaFiles = sqliteTable(
+  "media_files",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    mime: text("mime").notNull(),
+    data: text("data").notNull(), // base64 of the (already compressed) image
+    sizeBytes: integer("size_bytes").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    originalName: text("original_name"),
+    uploadedBy: text("uploaded_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: integer("created_at").notNull().default(now),
+  },
+  (t) => [
+    index("media_created_idx").on(t.createdAt),
+    check("media_mime_check", sql`${t.mime} in ('image/webp','image/jpeg','image/png')`),
+  ],
+);

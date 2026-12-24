@@ -52,7 +52,8 @@ export default async function ArticlePage({ params }: { params: Params }) {
   const takeaways = (post.takeaways ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
   const showUpdated = post.publishedAt && post.updatedAt - post.publishedAt > 86400;
   const url = `${site.url}/blog/${post.slug}`;
-  const image = post.ogImageUrl || post.coverUrl;
+  const rawImage = post.ogImageUrl || post.coverUrl;
+  const image = rawImage && rawImage.startsWith("/") ? `${site.url}${rawImage}` : rawImage;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -166,7 +167,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
 
             {toc.length > 0 && (
               <aside className="hidden lg:block" aria-label="Table of contents">
-                <div className="sticky top-24">
+                <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2">
                   <p className="text-sm font-bold">On this page</p>
                   <div className="mt-3">{tocList}</div>
                 </div>

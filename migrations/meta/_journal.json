@@ -36,6 +36,13 @@
       "when": 1797819659398,
       "tag": "0004_seed_blog_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797995620165,
+      "tag": "0005_media_files",
+      "breakpoints": true
     }
   ]
 }

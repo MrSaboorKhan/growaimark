@@ -7,6 +7,7 @@ import type { AdminUser } from "../../lib/auth";
 const nav = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/posts", label: "Articles" },
+  { href: "/admin/media", label: "Media" },
   { href: "/admin/messages", label: "Messages" },
 ];
 

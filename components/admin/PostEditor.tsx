@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { renderMarkdown, slugify } from "../../lib/markdown";
 import { htmlToMarkdown } from "../../lib/paste";
+import { MediaManager, type MediaItem } from "./MediaManager";
 
 export type EditorPost = {
   id: number | null;
@@ -62,6 +63,7 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
   const [imageForm, setImageForm] = useState<{ url: string; alt: string; caption: string } | null>(null);
   const [tableForm, setTableForm] = useState<{ cols: number; rows: number } | null>(null);
   const [pasteNote, setPasteNote] = useState<string>("");
+  const [picker, setPicker] = useState<null | "cover" | "inline">(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -143,6 +145,13 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
       `Pasted with formatting${parts.length ? ` (${parts.join(", ")})` : ""}.` +
         (images ? ` ${images} image${images > 1 ? "s were" : " was"} not pasted: use the Image button and add a link.` : ""),
     );
+  }
+
+  function onPicked(item: MediaItem) {
+    if (picker === "cover") set("coverUrl", item.url);
+    if (picker === "inline") setImageForm((f) => ({ url: item.url, alt: f?.alt ?? "", caption: f?.caption ?? "" }));
+    setPicker(null);
+    setMsg(null);
   }
 
   function insertImage() {
@@ -269,7 +278,11 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
           {imageForm && !preview && (
             <div className="mt-3 space-y-3 rounded-xl border border-line bg-surface p-4">
               <p className="text-sm font-bold">Insert image at the cursor</p>
-              <input placeholder="Image link (https://...)" value={imageForm.url} onChange={(e) => setImageForm({ ...imageForm, url: e.target.value })} className={input} />
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => setPicker("inline")} className="rounded-lg bg-navy-900 px-4 py-2 text-sm font-bold text-white">Upload or choose image</button>
+                <span className="text-xs text-muted">or paste a link below</span>
+              </div>
+              <input placeholder="Image link (https://... or /media/12)" value={imageForm.url} onChange={(e) => setImageForm({ ...imageForm, url: e.target.value })} className={input} />
               <input placeholder="Alt text (required): describe the image" value={imageForm.alt} onChange={(e) => setImageForm({ ...imageForm, alt: e.target.value })} className={input} />
               <input placeholder="Caption (optional)" value={imageForm.caption} onChange={(e) => setImageForm({ ...imageForm, caption: e.target.value })} className={input} />
               <div className="flex gap-2">
@@ -374,6 +387,7 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
         <section className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-line">
           <h2 className="font-extrabold">Featured image</h2>
           <div>
+            <button type="button" onClick={() => setPicker("cover")} className="mb-3 w-full rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-navy-800">Upload or choose image</button>
             <label htmlFor="cover" className={label}>Image link</label>
             <input id="cover" value={p.coverUrl} onChange={(e) => set("coverUrl", e.target.value)} className={input} placeholder="https://..." />
             <p className={hint}>Best size: 1200 × 675 px (16:9). {err("coverUrl")}</p>
@@ -383,7 +397,7 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
             <input id="coveralt" value={p.coverAlt} onChange={(e) => set("coverAlt", e.target.value)} className={input} />
             {err("coverAlt")}
           </div>
-          {p.coverUrl.startsWith("http") && <img src={p.coverUrl} alt="" className="aspect-video w-full rounded-lg bg-slate-100 object-cover" />}
+          {(p.coverUrl.startsWith("http") || p.coverUrl.startsWith("/")) && <img src={p.coverUrl} alt="" className="aspect-video w-full rounded-lg bg-slate-100 object-cover" />}
         </section>
 
         <section className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-line">
@@ -411,6 +425,17 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
           </div>
         </section>
       </aside>
+      {picker && (
+        <div role="dialog" aria-modal="true" aria-label="Choose an image" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4">
+          <div className="my-8 w-full max-w-4xl rounded-2xl bg-white p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-xl font-extrabold">Choose an image</h2>
+              <button type="button" onClick={() => setPicker(null)} className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold">Close</button>
+            </div>
+            <MediaManager onSelect={onPicked} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
