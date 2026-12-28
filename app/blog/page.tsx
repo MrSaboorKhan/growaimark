@@ -21,7 +21,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const base: Metadata = {
     title: "Blog",
     description: "Practical digital marketing guides, tools and strategies to help businesses grow.",
-    alternates: { canonical: category ? `/blog?category=${encodeURIComponent(category)}${page > 1 ? `&page=${page}` : ""}` : page > 1 ? `/blog?page=${page}` : "/blog" },
+    alternates: { types: { "application/rss+xml": "/rss.xml" }, canonical: category ? `/blog?category=${encodeURIComponent(category)}${page > 1 ? `&page=${page}` : ""}` : page > 1 ? `/blog?page=${page}` : "/blog" },
   };
   // Search result pages should not be indexed.
   return q ? { ...base, robots: { index: false, follow: true } } : base;

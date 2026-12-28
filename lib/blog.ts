@@ -92,6 +92,22 @@ export async function getFeatured(db: Db): Promise<PostCardData | null> {
   return latest ?? null;
 }
 
+/** The newest public posts, for the homepage. Never throws: the homepage must work even if the blog fails. */
+export async function getLatestPosts(db: Db, limit = 3): Promise<PostCardData[]> {
+  try {
+    return await db
+      .select(cardColumns)
+      .from(s.blogPosts)
+      .leftJoin(s.blogCategories, joinCategory)
+      .where(visible())
+      .orderBy(desc(s.blogPosts.publishedAt), desc(s.blogPosts.id))
+      .limit(limit);
+  } catch (error) {
+    console.error("could not load latest posts", error);
+    return [];
+  }
+}
+
 export async function getEditorPicks(db: Db, limit = 4): Promise<PostCardData[]> {
   return db
     .select(cardColumns)

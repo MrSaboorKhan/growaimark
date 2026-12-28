@@ -6,10 +6,10 @@ import { listAllForSitemap } from "../lib/blog";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = ["", "/about", "/services", "/blog", "/contact", "/privacy", "/terms", "/affiliate-disclosure"].map((p) => ({
+  const pages = ["", "/about", "/services", "/blog", "/contact", "/privacy", "/terms", "/affiliate-disclosure", "/editorial-guidelines"].map((p) => ({
     url: `${site.url}${p}`,
     changeFrequency: "monthly" as const,
-    priority: p === "" ? 1 : p === "/privacy" || p === "/terms" || p === "/affiliate-disclosure" ? 0.3 : 0.8,
+    priority: p === "" ? 1 : p === "/privacy" || p === "/terms" || p === "/affiliate-disclosure" || p === "/editorial-guidelines" ? 0.3 : 0.8,
   }));
 
   let posts: MetadataRoute.Sitemap = [];

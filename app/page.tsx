@@ -4,6 +4,11 @@ import { HeroVisual } from "../components/HeroVisual";
 import { CtaBanner } from "../components/CtaBanner";
 import { ServiceIcon, ArrowRight, CheckIcon } from "../components/Icons";
 import { services } from "../lib/services";
+import { getDb } from "../lib/db";
+import { getLatestPosts } from "../lib/blog";
+import { PostCard } from "../components/blog/PostCard";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: "GrowAiMark | Digital Marketing, Web Development & AI Automation" },
@@ -29,7 +34,8 @@ const steps = [
   { title: "Grow", text: "We scale what works and keep improving." },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const latest = await getLatestPosts(getDb(), 3);
   return (
     <>
       {/* Hero */}
@@ -141,8 +147,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Portfolio, Tools preview and Latest blog articles are added in Phases 3 and 4,
-          once there is real, published content to show. */}
+      {/* Latest blog articles: only shown when there are published articles. */}
+      {latest.length > 0 && (
+        <section className="px-5 py-20" aria-labelledby="latest-heading">
+          <div className="mx-auto max-w-6xl">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 id="latest-heading" className="text-3xl font-extrabold tracking-tight md:text-4xl">Latest from the blog</h2>
+              <Link href="/blog" className="inline-flex items-center gap-1.5 font-bold text-electric hover:underline">
+                View all articles <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {latest.map((p) => <PostCard key={p.id} post={p} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Portfolio and Tools preview are added when there is real content to show. */}
 
       <CtaBanner />
     </>
