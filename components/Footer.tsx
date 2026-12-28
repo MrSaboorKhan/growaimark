@@ -65,6 +65,7 @@ export function Footer() {
           <ul className="flex gap-5">
             <li><Link href="/privacy" className="hover:text-white">Privacy Policy</Link></li>
             <li><Link href="/terms" className="hover:text-white">Terms of Use</Link></li>
+            <li><Link href="/affiliate-disclosure" className="hover:text-white">Affiliate Disclosure</Link></li>
           </ul>
         </div>
       </div>

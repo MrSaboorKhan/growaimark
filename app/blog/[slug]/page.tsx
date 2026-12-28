@@ -6,6 +6,11 @@ import { CoverImage, PostCard } from "../../../components/blog/PostCard";
 import { getDb } from "../../../lib/db";
 import { formatDate, getPostBySlug, getRelated } from "../../../lib/blog";
 import { renderMarkdown } from "../../../lib/markdown";
+import { extractShortcodes, splitHtml } from "../../../lib/shortcodes";
+import { getActiveProductsBySlugs } from "../../../lib/affiliate-db";
+import { DEFAULT_DISCLOSURE, type ProductView } from "../../../lib/affiliate";
+import { ProductCard } from "../../../components/affiliate/ProductCard";
+import { CompareTable } from "../../../components/affiliate/CompareTable";
 import { site } from "../../../lib/site";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +52,12 @@ export default async function ArticlePage({ params }: { params: Params }) {
   if (!found) notFound();
 
   const { post, categoryName, categorySlug, tags } = found;
-  const { html, toc } = renderMarkdown(post.contentMd);
+  const { md: mdWithCodes, codes } = extractShortcodes(post.contentMd);
+  const { html, toc } = renderMarkdown(mdWithCodes);
+  const products = await getActiveProductsBySlugs(db, Array.from(new Set(codes.flatMap((c) => c.slugs))));
+  const segments = splitHtml(html);
+  const showsProducts = codes.some((c) => c.slugs.some((s) => products.has(s)));
+  const showDisclosure = post.hasAffiliate || showsProducts;
   const related = await getRelated(db, post.id, post.categoryId, 3);
   const takeaways = (post.takeaways ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
   const showUpdated = post.publishedAt && post.updatedAt - post.publishedAt > 86400;
@@ -133,13 +143,25 @@ export default async function ArticlePage({ params }: { params: Params }) {
                 </details>
               )}
 
-              {post.hasAffiliate && (
+              {showDisclosure && (
                 <p role="note" className="mb-8 rounded-xl border border-line bg-surface px-4 py-3 text-[15px] leading-relaxed text-slate-700">
-                  <strong>Disclosure:</strong> Some links in this article are affiliate links. If you purchase through them, GrowAiMark may earn a commission at no extra cost to you.
+                  {post.affiliateDisclosure || DEFAULT_DISCLOSURE}{" "}
+                  <Link href="/affiliate-disclosure" className="font-semibold text-electric hover:underline">Learn more</Link>
                 </p>
               )}
 
-              <div className="post-body" dangerouslySetInnerHTML={{ __html: html }} />
+              <div className="space-y-8">
+                {segments.map((seg, i) => {
+                  if (seg.kind === "html") return <div key={i} className="post-body" dangerouslySetInnerHTML={{ __html: seg.html }} />;
+                  const code = codes[seg.index];
+                  if (code.type === "product") {
+                    const product = products.get(code.slugs[0]);
+                    return product ? <ProductCard key={i} product={product} from={post.slug} /> : null;
+                  }
+                  const list = code.slugs.map((s) => products.get(s)).filter((p): p is ProductView => Boolean(p));
+                  return <CompareTable key={i} products={list} from={post.slug} />;
+                })}
+              </div>
 
               {takeaways.length > 0 && (
                 <section aria-labelledby="takeaways" className="mt-12 rounded-2xl bg-surface p-6">

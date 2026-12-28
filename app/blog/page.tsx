@@ -4,6 +4,9 @@ import { CtaBanner } from "../../components/CtaBanner";
 import { CoverImage, PostCard, PostMeta } from "../../components/blog/PostCard";
 import { getDb } from "../../lib/db";
 import { getCategories, getEditorPicks, getFeatured, listPosts } from "../../lib/blog";
+import { getShowcaseProducts } from "../../lib/affiliate-db";
+import { DEFAULT_DISCLOSURE } from "../../lib/affiliate";
+import { ProductCard } from "../../components/affiliate/ProductCard";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +51,7 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
   const featured = !filtered ? await getFeatured(db) : null;
   const list = await listPosts(db, { q, categorySlug: activeCategory?.slug, page: pageParam, excludeId: featured?.id });
   const picks = showFeatured ? await getEditorPicks(db, 4) : [];
+  const tools = showFeatured ? await getShowcaseProducts(db, 6) : [];
   const nothingYet = !filtered && !featured && list.total === 0;
 
   return (
@@ -153,6 +157,15 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
                     </li>
                   ))}
                 </ul>
+              </section>
+            )}
+            {tools.length > 0 && (
+              <section className="mt-16" aria-labelledby="tools-heading">
+                <h2 id="tools-heading" className="text-2xl font-extrabold tracking-tight">Recommended Marketing Tools</h2>
+                <p className="mt-2 text-sm text-muted">{DEFAULT_DISCLOSURE.replace("in this article", "on this page")}</p>
+                <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {tools.map((p) => <ProductCard key={p.id} product={p} />)}
+                </div>
               </section>
             )}
           </>

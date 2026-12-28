@@ -71,6 +71,7 @@ function toRow(input: PostInput, now: number) {
     canonicalUrl: input.canonicalUrl || null,
     ogImageUrl: input.ogImageUrl || null,
     hasAffiliate: input.hasAffiliate,
+    affiliateDisclosure: input.affiliateDisclosure || null,
     featured: input.featured,
     editorPick: input.editorPick,
     readingMinutes: readingMinutes(input.contentMd),

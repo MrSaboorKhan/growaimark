@@ -32,6 +32,7 @@ export const postSchema = z
     canonicalUrl: httpsOrPath.default(""),
     ogImageUrl: httpsOrPath.default(""),
     hasAffiliate: z.boolean().default(false),
+    affiliateDisclosure: z.string().trim().max(400).default(""),
     featured: z.boolean().default(false),
     editorPick: z.boolean().default(false),
   })

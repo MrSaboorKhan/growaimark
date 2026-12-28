@@ -27,6 +27,7 @@ export default function PrivacyPage() {
       <LegalSection title="What Information We Collect">
         <p><strong>Information you give us.</strong> When you use the contact form, we receive the details you enter: your name, email address, business name (optional), the service you are interested in, and your message.</p>
         <p><strong>Technical information.</strong> With each contact form message, we also store a description of your browser and device (the user agent) and a scrambled version (a hash) of your IP address. We use these only to prevent spam and abuse. We do not save your IP address in readable form in our database.</p>
+        <p><strong>Recommended-tool clicks.</strong> When you click a &quot;Visit Website&quot; button for a recommended tool, we record that a click happened: which tool, which article, and when. We do not save your IP address or any personal details with this record.</p>
         <p><strong>Cookies.</strong> This website does not use advertising or analytics cookies.</p>
       </LegalSection>
 
@@ -50,6 +51,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Cloudflare.</strong> The website is delivered through Cloudflare, and the messages sent through the contact form are stored in a Cloudflare database. Cloudflare may process technical data such as your IP address to deliver pages and protect the site.</li>
           <li><strong>Google Fonts.</strong> Pages load fonts from Google Fonts. Google may receive technical data such as your IP address and browser details when the fonts are loaded.</li>
+          <li><strong>Affiliate partners.</strong> Some recommended tools link to the websites of companies we have an affiliate arrangement with. After you click, that company&apos;s own privacy policy applies, and it may use cookies to record that you came from our site. That is how affiliate commissions are tracked.</li>
           <li><strong>Email and WhatsApp.</strong> If you contact us this way, the provider of that service handles your message as described above.</li>
         </ul>
         <p>These services have their own privacy policies, which we do not control.</p>

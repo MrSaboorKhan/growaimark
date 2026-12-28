@@ -154,6 +154,7 @@ export const blogPosts = sqliteTable(
     canonicalUrl: text("canonical_url"),
     ogImageUrl: text("og_image_url"),
     hasAffiliate: integer("has_affiliate", { mode: "boolean" }).notNull().default(false),
+    affiliateDisclosure: text("affiliate_disclosure"), // optional custom wording for this article
     featured: integer("featured", { mode: "boolean" }).notNull().default(false),
     editorPick: integer("editor_pick", { mode: "boolean" }).notNull().default(false),
     readingMinutes: integer("reading_minutes").notNull().default(1),
@@ -201,4 +202,56 @@ export const mediaFiles = sqliteTable(
     index("media_created_idx").on(t.createdAt),
     check("media_mime_check", sql`${t.mime} in ('image/webp','image/jpeg','image/png')`),
   ],
+);
+
+/* ---------- Affiliate marketing ---------- */
+
+export const affiliateProducts = sqliteTable(
+  "affiliate_products",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    brand: text("brand"),
+    logoUrl: text("logo_url"),
+    category: text("category").notNull(),
+    shortDescription: text("short_description").notNull().default(""),
+    detailedDescription: text("detailed_description"),
+    features: text("features"), // one per line
+    pros: text("pros"), // one per line
+    cons: text("cons"), // one per line
+    suitableFor: text("suitable_for"),
+    pricingText: text("pricing_text"),
+    pricingVerifiedOn: text("pricing_verified_on"), // YYYY-MM-DD. Pricing is only shown publicly when this is set.
+    websiteUrl: text("website_url"),
+    affiliateUrl: text("affiliate_url"),
+    networkName: text("network_name"),
+    commissionNote: text("commission_note"), // private: never shown on the website
+    disclosure: text("disclosure"),
+    status: text("status").notNull().default("inactive"),
+    showOnBlog: integer("show_on_blog", { mode: "boolean" }).notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: integer("created_at").notNull().default(now),
+    updatedAt: integer("updated_at").notNull().default(now),
+  },
+  (t) => [
+    index("affiliate_status_idx").on(t.status, t.sortOrder),
+    check("affiliate_status_check", sql`${t.status} in ('active','inactive')`),
+    check(
+      "affiliate_category_check",
+      sql`${t.category} in ('SEO Software','Email Marketing','AI Marketing Tools','Website Hosting','Analytics Tools','Landing Page Builders','Marketing Automation','Social Media Tools')`,
+    ),
+  ],
+);
+
+/** One row per click on a recommended-tool link. No IP address or personal data is stored. */
+export const affiliateClicks = sqliteTable(
+  "affiliate_clicks",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    productId: integer("product_id").notNull().references(() => affiliateProducts.id, { onDelete: "cascade" }),
+    postId: integer("post_id").references(() => blogPosts.id, { onDelete: "set null" }),
+    createdAt: integer("created_at").notNull().default(now),
+  },
+  (t) => [index("affiliate_clicks_product_idx").on(t.productId, t.createdAt)],
 );

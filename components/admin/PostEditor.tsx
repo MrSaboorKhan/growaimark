@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { renderMarkdown, slugify } from "../../lib/markdown";
 import { htmlToMarkdown } from "../../lib/paste";
+import { extractShortcodes } from "../../lib/shortcodes";
 import { MediaManager, type MediaItem } from "./MediaManager";
 
 export type EditorPost = {
@@ -25,6 +26,7 @@ export type EditorPost = {
   canonicalUrl: string;
   ogImageUrl: string;
   hasAffiliate: boolean;
+  affiliateDisclosure: string;
   featured: boolean;
   editorPick: boolean;
 };
@@ -49,7 +51,7 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
       id: null, title: "", slug: "", subtitle: "", excerpt: "", contentMd: "", takeaways: "",
       categoryId: categories[0]?.id ?? 0, tags: "", coverUrl: "", coverAlt: "", authorName: defaultAuthor,
       status: "draft", publishedAt: null, seoTitle: "", metaDescription: "", canonicalUrl: "", ogImageUrl: "",
-      hasAffiliate: false, featured: false, editorPick: false,
+      hasAffiliate: false, affiliateDisclosure: "", featured: false, editorPick: false,
     },
   );
   const [dateInput, setDateInput] = useState(toLocalInput(initial?.publishedAt ?? null));
@@ -64,6 +66,9 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
   const [tableForm, setTableForm] = useState<{ cols: number; rows: number } | null>(null);
   const [pasteNote, setPasteNote] = useState<string>("");
   const [picker, setPicker] = useState<null | "cover" | "inline">(null);
+  const [productPicker, setProductPicker] = useState(false);
+  const [productList, setProductList] = useState<{ slug: string; name: string; category: string; status: string }[] | null>(null);
+  const [chosen, setChosen] = useState<string[]>([]);
   const taRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -166,7 +171,34 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
     setMsg(null);
   }
 
-  const rendered = useMemo(() => (preview ? renderMarkdown(p.contentMd).html : ""), [preview, p.contentMd]);
+  const rendered = useMemo(() => {
+    if (!preview) return "";
+    const { md, codes } = extractShortcodes(p.contentMd);
+    return renderMarkdown(md).html.replace(/<p>@@SC(\d+)@@<\/p>/g, (_m, n) => {
+      const c = codes[Number(n)];
+      const what = c.type === "product" ? `Product card: ${c.slugs[0]}` : `Comparison table: ${c.slugs.join(", ")}`;
+      return `<div class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center text-sm font-semibold text-slate-600">${what} (shown on the live page)</div>`;
+    });
+  }, [preview, p.contentMd]);
+
+  async function openProducts() {
+    setChosen([]);
+    setProductPicker(true);
+    if (productList) return;
+    try {
+      const res = await fetch("/api/admin/affiliate");
+      const r = (await res.json()) as { ok: boolean; items?: { slug: string; name: string; category: string; status: string }[] };
+      setProductList(r.ok ? r.items ?? [] : []);
+    } catch {
+      setProductList([]);
+    }
+  }
+
+  function insertProducts(kind: "product" | "compare") {
+    insertBlock(`{{${kind}:${chosen.join(",")}}}`);
+    if (!p.hasAffiliate) set("hasAffiliate", true);
+    setProductPicker(false);
+  }
 
   /* ---- save / delete ---- */
   async function save() {
@@ -180,7 +212,7 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
       categoryId: p.categoryId, tags: p.tags.split(",").map((t) => t.trim()).filter(Boolean),
       coverUrl: p.coverUrl, coverAlt: p.coverAlt, authorName: p.authorName, status: p.status, publishedAt,
       seoTitle: p.seoTitle, metaDescription: p.metaDescription, canonicalUrl: p.canonicalUrl, ogImageUrl: p.ogImageUrl,
-      hasAffiliate: p.hasAffiliate, featured: p.featured, editorPick: p.editorPick,
+      hasAffiliate: p.hasAffiliate, affiliateDisclosure: p.affiliateDisclosure, featured: p.featured, editorPick: p.editorPick,
     };
     try {
       const res = await fetch("/api/admin/posts", { method: p.id ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -251,6 +283,7 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
               <button type="button" className={tb} onClick={() => insertBlock("```\ncode here\n```")}>Code</button>
               <button type="button" className={tb} onClick={() => setTableForm({ cols: 3, rows: 3 })}>Table</button>
               <button type="button" className={tb} onClick={() => setImageForm({ url: "", alt: "", caption: "" })}>Image</button>
+              <button type="button" className={tb} onClick={openProducts}>Product</button>
             </div>
           )}
 
@@ -382,6 +415,11 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
             <label className="flex items-center gap-2"><input type="checkbox" checked={p.editorPick} onChange={(e) => set("editorPick", e.target.checked)} /> Editor&apos;s pick</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={p.hasAffiliate} onChange={(e) => set("hasAffiliate", e.target.checked)} /> Contains affiliate links (shows disclosure)</label>
           </div>
+          <div>
+            <label htmlFor="disclosure" className={label}>Disclosure wording <span className="font-normal text-muted">(optional)</span></label>
+            <textarea id="disclosure" value={p.affiliateDisclosure} onChange={(e) => set("affiliateDisclosure", e.target.value)} rows={3} className={input} maxLength={400} />
+            <p className={hint}>Empty uses the standard wording. The disclosure also appears automatically when the article contains a product card.</p>
+          </div>
         </section>
 
         <section className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-line">
@@ -425,6 +463,33 @@ export function PostEditor({ categories, defaultAuthor, initial }: Props) {
           </div>
         </section>
       </aside>
+      {productPicker && (
+        <div role="dialog" aria-modal="true" aria-label="Insert a recommended tool" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4">
+          <div className="my-8 w-full max-w-xl rounded-2xl bg-white p-6">
+            <h2 className="text-xl font-extrabold">Insert a recommended tool</h2>
+            <p className="mt-1 text-sm text-muted">Pick one product for a card, or 2 to 6 for a comparison table.</p>
+            {productList === null ? <p className="mt-4 text-muted">Loading...</p> : productList.length === 0 ? (
+              <p className="mt-4 rounded-xl bg-surface p-4 text-muted">No products yet. Add one in <a href="/admin/affiliate" className="font-bold text-electric">Affiliate Manager</a> first.</p>
+            ) : (
+              <ul className="mt-4 max-h-80 space-y-2 overflow-y-auto">
+                {productList.map((pr) => (
+                  <li key={pr.slug}>
+                    <label className={`flex items-center gap-3 rounded-xl border border-line p-3 ${pr.status !== "active" ? "opacity-50" : ""}`}>
+                      <input type="checkbox" disabled={pr.status !== "active"} checked={chosen.includes(pr.slug)} onChange={(e) => setChosen((c) => (e.target.checked ? [...c, pr.slug].slice(0, 6) : c.filter((s) => s !== pr.slug)))} />
+                      <span><span className="font-bold">{pr.name}</span> <span className="text-sm text-muted">{pr.category}{pr.status !== "active" ? " (inactive: activate it first)" : ""}</span></span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button type="button" disabled={chosen.length !== 1} onClick={() => insertProducts("product")} className="rounded-lg bg-electric px-4 py-2 text-sm font-bold text-white disabled:bg-slate-300">Insert product card</button>
+              <button type="button" disabled={chosen.length < 2} onClick={() => insertProducts("compare")} className="rounded-lg bg-navy-900 px-4 py-2 text-sm font-bold text-white disabled:bg-slate-300">Insert comparison table</button>
+              <button type="button" onClick={() => setProductPicker(false)} className="rounded-lg border border-line px-4 py-2 text-sm font-semibold">Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
       {picker && (
         <div role="dialog" aria-modal="true" aria-label="Choose an image" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4">
           <div className="my-8 w-full max-w-4xl rounded-2xl bg-white p-6">

@@ -39,6 +39,7 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
     canonicalUrl: p.canonicalUrl ?? "",
     ogImageUrl: p.ogImageUrl ?? "",
     hasAffiliate: p.hasAffiliate,
+    affiliateDisclosure: p.affiliateDisclosure ?? "",
     featured: p.featured,
     editorPick: p.editorPick,
   };
