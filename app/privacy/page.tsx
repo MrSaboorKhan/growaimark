@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/seo";
 import { LegalPage, LegalSection } from "../../components/LegalPage";
 import { legalEmail, legalUpdated } from "../../lib/legal";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Privacy Policy",
   description:
     "How GrowAiMark collects, uses and protects the information you share when you visit this website or contact us.",
-  alternates: { canonical: "/privacy" },
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   const mail = <a className="font-semibold text-electric hover:underline" href={`mailto:${legalEmail}`}>{legalEmail}</a>;

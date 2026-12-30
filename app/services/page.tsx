@@ -1,17 +1,17 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/seo";
 import { PageHero } from "../../components/PageHero";
 import { CtaBanner } from "../../components/CtaBanner";
 import { ServiceIcon, CheckIcon, ArrowRight } from "../../components/Icons";
 import { services } from "../../lib/services";
 import { site } from "../../lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Services",
   description:
     "Website development, SEO, social media, paid advertising, content marketing, marketing strategy and AI automation services from GrowAiMark.",
-  alternates: { canonical: "/services" },
-};
+  path: "/services",
+});
 
 const servicesJsonLd = {
   "@context": "https://schema.org",
@@ -83,7 +83,7 @@ export default function ServicesPage() {
                 href="/contact"
                 className="mt-8 inline-flex items-center gap-2 rounded-xl bg-electric px-5 py-3 font-bold text-white transition-colors hover:bg-blue-600"
               >
-                Ask about {s.title.toLowerCase()}
+                Ask about {s.title}
                 <ArrowRight className="h-5 w-5" />
               </Link>
             </section>

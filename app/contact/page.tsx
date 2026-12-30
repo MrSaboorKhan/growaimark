@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/seo";
 import { PageHero } from "../../components/PageHero";
 import { ContactForm } from "../../components/ContactForm";
 import { site } from "../../lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Contact",
-  description: "Get in touch with GrowAiMark about digital marketing, web development or AI automation for your business.",
-  alternates: { canonical: "/contact" },
-};
+  description:
+    "Get in touch with GrowAiMark about digital marketing, web development or AI automation for your business.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

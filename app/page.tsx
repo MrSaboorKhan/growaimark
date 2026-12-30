@@ -13,6 +13,13 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: "GrowAiMark | Digital Marketing, Web Development & AI Automation" },
   alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "GrowAiMark",
+    url: "/",
+    title: "GrowAiMark | Digital Marketing, Web Development & AI Automation",
+    description: "GrowAiMark helps businesses grow through digital marketing, web development, SEO and practical AI automation.",
+  },
 };
 
 const disciplines = ["Digital marketing", "Web development", "SEO", "Social media growth", "AI automation", "Online productivity tools"];

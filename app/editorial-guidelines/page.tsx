@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/seo";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "../../components/LegalPage";
 import { legalEmail, legalUpdated } from "../../lib/legal";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Editorial Guidelines",
-  description: "The standards GrowAiMark follows when it writes and publishes articles.",
-  alternates: { canonical: "/editorial-guidelines" },
-};
+  description:
+    "The standards GrowAiMark follows when it writes and publishes articles.",
+  path: "/editorial-guidelines",
+});
 
 export default function EditorialGuidelinesPage() {
   const link = "font-semibold text-electric hover:underline";

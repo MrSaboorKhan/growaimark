@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/seo";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "../../components/LegalPage";
 import { legalEmail, legalUpdated } from "../../lib/legal";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Terms of Use",
-  description: "The terms for using the GrowAiMark website and how our services are agreed.",
-  alternates: { canonical: "/terms" },
-};
+  description:
+    "The terms for using the GrowAiMark website and how our services are agreed.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

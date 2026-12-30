@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/seo";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "../../components/LegalPage";
 import { DEFAULT_DISCLOSURE } from "../../lib/affiliate";
 import { legalEmail, legalUpdated } from "../../lib/legal";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Affiliate Disclosure",
-  description: "How GrowAiMark uses affiliate links and how they relate to our articles.",
-  alternates: { canonical: "/affiliate-disclosure" },
-};
+  description:
+    "How GrowAiMark uses affiliate links and how they relate to our articles.",
+  path: "/affiliate-disclosure",
+});
 
 export default function AffiliateDisclosurePage() {
   return (

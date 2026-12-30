@@ -182,7 +182,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
                 <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-navy-900 font-extrabold text-white">{post.authorName.slice(0, 1).toUpperCase()}</span>
                 <div>
                   <p className="font-bold">{post.authorName}</p>
-                  <p className="mt-1 text-muted">Writing for {site.name}, {site.description.charAt(0).toLowerCase() + site.description.slice(1)}</p>
+                  <p className="mt-1 text-muted">Writing for {site.name}. {site.description}</p>
                 </div>
               </section>
             </div>

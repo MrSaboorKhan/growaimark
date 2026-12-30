@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/seo";
 import { PageHero } from "../../components/PageHero";
 import { CtaBanner } from "../../components/CtaBanner";
 import { site } from "../../lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "About",
   description:
     "Learn about GrowAiMark: our mission, vision and values, and how we combine digital marketing with practical AI automation.",
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 const values = [
   { title: "Clarity", text: "Plain language, clear plans and no hidden complexity." },
