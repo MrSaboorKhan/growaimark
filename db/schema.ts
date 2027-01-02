@@ -255,3 +255,23 @@ export const affiliateClicks = sqliteTable(
   },
   (t) => [index("affiliate_clicks_product_idx").on(t.productId, t.createdAt)],
 );
+
+/* ---------- Free tools ---------- */
+
+/** One row per tool the admin has switched off. A tool without a row is on. */
+export const toolSettings = sqliteTable("tool_settings", {
+  slug: text("slug").primaryKey(),
+  enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+  updatedAt: integer("updated_at").notNull().default(now),
+});
+
+/** How many times each tool was used per day. A plain number: no IP address, no personal data. */
+export const toolUsage = sqliteTable(
+  "tool_usage",
+  {
+    slug: text("slug").notNull(),
+    day: text("day").notNull(), // YYYY-MM-DD (UTC)
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.slug, t.day] })],
+);

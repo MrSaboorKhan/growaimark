@@ -50,6 +50,13 @@
       "when": 1798081962047,
       "tag": "0006_affiliate",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798645585137,
+      "tag": "0007_tools",
+      "breakpoints": true
     }
   ]
 }

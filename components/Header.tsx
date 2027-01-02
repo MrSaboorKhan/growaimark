@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "./Logo";
 import { MenuIcon, CloseIcon } from "./Icons";
-import { mainNav } from "../lib/site";
+import { mainNav } from "../lib/nav";
 
 export function Header() {
   const pathname = usePathname();

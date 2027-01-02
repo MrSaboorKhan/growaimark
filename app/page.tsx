@@ -6,6 +6,8 @@ import { ServiceIcon, ArrowRight, CheckIcon } from "../components/Icons";
 import { services } from "../lib/services";
 import { getDb } from "../lib/db";
 import { getLatestPosts } from "../lib/blog";
+import { getEnabledTools } from "../lib/tools/data";
+import { ToolCard } from "../components/tools/ToolCard";
 import { PostCard } from "../components/blog/PostCard";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +45,10 @@ const steps = [
 
 export default async function HomePage() {
   const latest = await getLatestPosts(getDb(), 3);
+  let featuredTools: Awaited<ReturnType<typeof getEnabledTools>> = [];
+  try {
+    featuredTools = (await getEnabledTools(getDb())).filter((t) => t.featured).slice(0, 4);
+  } catch { /* the homepage works without the tools section */ }
   return (
     <>
       {/* Hero */}
@@ -62,9 +68,8 @@ export default async function HomePage() {
                 Explore Our Services
                 <ArrowRight className="h-5 w-5" />
               </Link>
-              {/* "Explore Free Tools" is added in Phase 4 when the tools are real. */}
-              <Link href="/contact" className="inline-flex items-center rounded-xl border border-white/25 px-6 py-3.5 font-bold text-white transition-colors hover:bg-white/10">
-                Talk to Us
+              <Link href="/tools" className="inline-flex items-center rounded-xl border border-white/25 px-6 py-3.5 font-bold text-white transition-colors hover:bg-white/10">
+                Explore Free Tools
               </Link>
             </div>
           </div>
@@ -153,6 +158,21 @@ export default async function HomePage() {
           </ol>
         </div>
       </section>
+
+      {/* Free tools preview: only the tools that exist and are switched on. */}
+      {featuredTools.length > 0 && (
+        <section className="bg-surface px-5 py-20" aria-labelledby="tools-heading">
+          <div className="mx-auto max-w-6xl">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 id="tools-heading" className="max-w-2xl text-3xl font-extrabold tracking-tight md:text-4xl">Powerful Online Tools to Make Your Work Easier</h2>
+              <Link href="/tools" className="inline-flex items-center gap-1.5 font-bold text-electric hover:underline">
+                All free tools <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{featuredTools.map((t) => <ToolCard key={t.slug} tool={t} />)}</ul>
+          </div>
+        </section>
+      )}
 
       {/* Latest blog articles: only shown when there are published articles. */}
       {latest.length > 0 && (

@@ -28,6 +28,7 @@ export default function PrivacyPage() {
         <p><strong>Information you give us.</strong> When you use the contact form, we receive the details you enter: your name, email address, business name (optional), the service you are interested in, and your message.</p>
         <p><strong>Technical information.</strong> With each contact form message, we also store a description of your browser and device (the user agent) and a scrambled version (a hash) of your IP address. We use these only to prevent spam and abuse. We do not save your IP address in readable form in our database.</p>
         <p><strong>Recommended-tool clicks.</strong> When you click a &quot;Visit Website&quot; button for a recommended tool, we record that a click happened: which tool, which article, and when. We do not save your IP address or any personal details with this record.</p>
+        <p><strong>Free tools.</strong> Text, links and other details you enter into our free tools are processed in your browser and are not sent to our servers. We count how many times each tool is used, as a plain number per tool per day, with no personal details.</p>
         <p><strong>Cookies.</strong> This website does not use advertising or analytics cookies.</p>
       </LegalSection>
 

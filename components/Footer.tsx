@@ -1,15 +1,21 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { site, mainNav } from "../lib/site";
+import { site } from "../lib/site";
+import { mainNav } from "../lib/nav";
 import { services } from "../lib/services";
+import { getDb } from "../lib/db";
+import { getEnabledTools } from "../lib/tools/data";
+import { tools as allTools } from "../lib/tools/registry";
 
-export function Footer() {
+export async function Footer() {
+  let tools = allTools;
+  try { tools = await getEnabledTools(getDb()); } catch { /* keep the full list if the database is unavailable */ }
   const socials = Object.entries(site.social).filter(([, url]) => url);
   const year = new Date().getFullYear();
 
   return (
     <footer className="bg-navy-950 text-slate-300">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1.2fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1.2fr_1.2fr_1fr]">
         <div>
           <Logo light />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">{site.description}</p>
@@ -47,6 +53,18 @@ export function Footer() {
             ))}
           </ul>
         </div>
+
+        {tools.length > 0 && (
+          <div>
+            <h2 className="text-sm font-bold text-white">Free Tools</h2>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {tools.slice(0, 6).map((t) => (
+                <li key={t.slug}><Link href={`/tools/${t.slug}`} className="hover:text-white">{t.name}</Link></li>
+              ))}
+              <li><Link href="/tools" className="font-semibold text-white hover:underline">All free tools</Link></li>
+            </ul>
+          </div>
+        )}
 
         <div>
           <h2 className="text-sm font-bold text-white">Contact</h2>
